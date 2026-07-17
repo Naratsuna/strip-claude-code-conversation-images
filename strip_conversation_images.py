@@ -234,16 +234,35 @@ def print_sessions(sessions: list[SessionInfo]):
     print(f"共 {len(sessions)} 个会话，其中 {len(imgs)} 个含图片")
 
 
+def _resolve_cwd_project(base: Path, cwd: Path | None = None) -> Path:
+    """从 cwd 向上找第一个在 ``~/.claude/projects`` 下有对应编码目录的祖先。
+
+    这样在项目的任意子目录（如 ``.claude/skills/<skill>``）里运行也能正确识别项目，
+    不必非得在项目根目录执行。找不到则回退到 cwd 的编码（保持原空列表行为）。
+    """
+    cwd = cwd if cwd is not None else Path.cwd()
+    for d in [cwd, *cwd.parents]:
+        cand = base / encode_project_dir(str(d))
+        if cand.is_dir():
+            return cand
+    return base / encode_project_dir(str(cwd))
+
+
 def resolve_project_dir(args) -> Path:
     base = find_projects_dir()
     if args.all_projects:
         return base
     if args.project:
-        p = Path(args.project)
-        if p.is_absolute() and p.is_dir():  # 任意已存在的目录
+        p = Path(args.project).expanduser()
+        # 直接传 ~/.claude/projects 下的会话目录：原样使用
+        try:
+            p.relative_to(base)
             return p
-        return base / encode_project_dir(args.project)  # 编码名或原始项目路径统一 encode
-    return base / encode_project_dir(str(Path.cwd()))
+        except ValueError:
+            pass
+        # 否则把项目源码路径或编码名统一编码，落到 ~/.claude/projects/<编码>
+        return base / encode_project_dir(args.project)
+    return _resolve_cwd_project(base)
 
 
 def find_session_by_prefix(sessions: list[SessionInfo], prefix: str) -> SessionInfo:

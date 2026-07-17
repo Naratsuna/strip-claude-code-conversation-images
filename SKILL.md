@@ -26,17 +26,20 @@ Claude Code 会话存于 `~/.claude/projects/<项目编码>/*.jsonl`。Read 工�
 
 ## 使用
 
-```bash
-cd .claude/skills/strip-conversation-images
+在项目任意目录运行即可（脚本会向上查找项目根，无需 `cd` 到 skill 目录）：
 
+```bash
 python strip_conversation_images.py                  # 交互：列当前项目会话，选序号清理
 python strip_conversation_images.py --list           # 仅列出（标记图片数）
 python strip_conversation_images.py --session <id>   # 清理指定会话（id 前缀）
 python strip_conversation_images.py --all-images     # 清理所有含图片会话
 python strip_conversation_images.py --dry-run --all-images  # 预览不写
 python strip_conversation_images.py --all-projects --list   # 跨所有项目列出
-python strip_conversation_images.py --project <路径|编码名|目录> --list
+python strip_conversation_images.py --project <源码路径|编码名|会话目录> --list
 ```
+
+> `<源码路径>` 如 `E:\code\myproj`、`<编码名>` 如 `E--code-myproj`、`<会话目录>` 如
+> `~/.claude/projects/E--code-myproj`，三者都支持。
 
 输出示例（`#` 列是交互选择的序号；`图片` 列非 `-` 即含图片）：
 
